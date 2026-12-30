@@ -1,8 +1,12 @@
 # 環境変数（GA4キーなど — 絶対にコミット禁止）
 .env
 
-# ライセンス制約データ（KYO's LOTO6 — 再配布禁止）
+# ライセンス制約データ（KYO's LOTO6 — 個人利用のみ・再配布禁止）およびその生成物
 data/raw/loto6_numbers.csv
+data/raw/loto6.csv
+data/raw/loto6_all.csv
+data/analysis/
+charts/
 
 # ログ
 logs/

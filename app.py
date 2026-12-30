@@ -115,8 +115,8 @@ def generate_recommendations(
     Returns:
         추천 조합 DataFrame (columns: combination_id, n1~n6, bonus, mode, note)
     """
-    # 핫/콜드/노멀 분류
-    recent = df.tail(recent_n)
+    # 핫/콜드/노멀 분류 (round 기준 정렬 후 최근 recent_n 회차)
+    recent = df.sort_values("round").tail(recent_n) if "round" in df.columns else df.tail(recent_n)
     
     # NUMBER_COLS 가 실제 컬럼에 있는지 확인
     available_cols = [col for col in NUMBER_COLS if col in df.columns]
@@ -200,7 +200,7 @@ def generate_recommendations(
                 "n6": selected[5],
                 "bonus": bonus,
                 "mode": mode,
-                "note": f"합계={sum(selected)}, 홀짝={odd_count}:6-odd_count, 고저={low_count}:6-low_count"
+                "note": f"합계={sum(selected)}, 홀짝={odd_count}:{6 - odd_count}, 고저={low_count}:{6 - low_count}"
             })
             break
 
@@ -237,7 +237,22 @@ if updated_path.exists():
     st.caption(f"最終更新：{updated_path.read_text(encoding='utf-8').strip()}")
 
 # ── 데이터 로드 ──────────────────────────────────────────
-df_all = pd.read_csv("data/raw/loto6_all.csv", encoding="utf-8", comment="#")
+DATA_PATH = Path("data/raw/loto6_all.csv")
+if not DATA_PATH.exists():
+    st.info(
+        "📂 分析データ `data/raw/loto6_all.csv` が見つかりません。\n\n"
+        "ライセンス制約のある SOURCE B（KYO's LOTO6）のデータおよびその生成物は、"
+        "このリポジトリに含まれていません。README のセットアップ手順に従い、"
+        "手元でデータを生成してから実行してください。\n\n"
+        "1. `python src/fetch_data.py`（SOURCE A）\n"
+        "2. https://loto6.thekyo.jp/download/index から手動ダウンロード → "
+        "`data/raw/loto6_numbers.csv` として保存\n"
+        "3. `python src/merge_data.py` → `python src/analyze.py` → `python src/visualize.py`\n"
+        "4. `streamlit run app.py`"
+    )
+    st.stop()
+
+df_all = pd.read_csv(DATA_PATH, encoding="utf-8", comment="#")
 
 # ── 사이드바 ─────────────────────────────────────────────
 st.sidebar.title("🎛️ フィルター設定")
@@ -295,12 +310,16 @@ def load_chart_html(name: str) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
+NO_CHART_MSG = "チャートがありません。`python src/visualize.py` を実行すると生成されます。"
+
 with tab1:
     st.subheader("番号別出現頻度")
     html = load_chart_html("freq_bar")
     if html:
         components.html(html, height=500, scrolling=True)
         send_ga4_event("chart_viewed", {"chart_type": "freq_bar"})
+    else:
+        st.info(NO_CHART_MSG)
 
 with tab2:
     st.subheader("同時出現ペア頻度 (ヒートマップ)")
@@ -308,6 +327,8 @@ with tab2:
     if html:
         components.html(html, height=600, scrolling=True)
         send_ga4_event("chart_viewed", {"chart_type": "pair_heatmap"})
+    else:
+        st.info(NO_CHART_MSG)
 
 with tab3:
     st.subheader("1 等当せん金額推移")
@@ -315,6 +336,8 @@ with tab3:
     if html:
         components.html(html, height=500, scrolling=True)
         send_ga4_event("chart_viewed", {"chart_type": "jackpot_trend"})
+    else:
+        st.info(NO_CHART_MSG)
 
 with tab4:
     st.subheader("🎲 番号推薦 (統計的パターンに基づく参考値)")

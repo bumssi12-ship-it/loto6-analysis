@@ -11,6 +11,7 @@ import logging
 import re
 from datetime import datetime
 
+Path("logs").mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     filename="logs/fetch.log",
     level=logging.INFO,
@@ -37,7 +38,7 @@ def fetch_mizuho_data() -> pd.DataFrame:
     
     # 新規取得は WAF により 403 になる可能性が高い
     logging.warning("みずほ銀行の自動取得は WAF により失敗する可能性があります")
-    raise RuntimeError("手動ダウンロードが必要です: https://loto6.thekyo.jp/download/index")
+    raise RuntimeError("data/raw/loto6_mizuho.csv が見つかりません。取得済みCSVを data/raw/loto6_mizuho.csv として配置してください")
 
 
 def main() -> None:

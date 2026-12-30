@@ -9,6 +9,7 @@ import pandas as pd
 from pathlib import Path
 import logging
 
+Path("logs").mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     filename="logs/merge.log",
     level=logging.INFO,
